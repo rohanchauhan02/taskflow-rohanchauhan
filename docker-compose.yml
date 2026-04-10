@@ -1,0 +1,41 @@
+services:
+  db:
+    image: postgres:latest
+    environment:
+      POSTGRES_USER: ${DB_USER:-postgres}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-password123}
+      POSTGRES_DB: ${DB_NAME:-taskflow}
+    ports:
+      - "${DB_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+#   api:
+#     build:
+#       context: ./backend
+#       dockerfile: Dockerfile
+#     ports:
+#       - "${PORT:-8080}:8080"
+#     environment:
+#       - PORT=8080
+#       - DB_HOST=db
+#       - DB_PORT=5432
+#       - DB_USER=${DB_USER:-postgres}
+#       - DB_PASSWORD=${DB_PASSWORD:-password123}
+#       - DB_NAME=${DB_NAME:-taskflow}
+#       - JWT_SECRET=${JWT_SECRET:-your_super_secret_jwt_key_change_this_in_production}
+#       - JWT_EXPIRY_HOURS=24
+#       - BCRYPT_COST=12
+#     depends_on:
+#       db:
+#         condition: service_healthy
+#     volumes:
+#       - ./backend:/app
+
+volumes:
+  postgres_data:
