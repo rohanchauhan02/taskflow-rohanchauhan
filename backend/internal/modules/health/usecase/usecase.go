@@ -1,6 +1,6 @@
 package usecase
 
-import "github.com/rohanchauhan/taskflow/backend/internal/modules/health"
+import "github.com/rohanchauhan02/taskflow-rohanchauhan/backend/internal/modules/health"
 
 type usecase struct {
 	repo health.Repository

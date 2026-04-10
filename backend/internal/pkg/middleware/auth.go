@@ -5,8 +5,8 @@ import (
 	"strings"
 
 	"github.com/ocuris/flux"
-	"github.com/rohanchauhan/taskflow/backend/internal/modules/auth/usecase"
-	"github.com/rohanchauhan/taskflow/backend/internal/pkg/ctx"
+	"github.com/rohanchauhan02/taskflow-rohanchauhan/backend/internal/modules/auth/usecase"
+	"github.com/rohanchauhan02/taskflow-rohanchauhan/backend/internal/pkg/ctx"
 )
 
 func AuthMiddleware(authUsecase usecase.AuthUsecase) flux.MiddlewareFunc {

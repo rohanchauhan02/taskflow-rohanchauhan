@@ -6,8 +6,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/rohanchauhan/taskflow/backend/internal/config"
-	"github.com/rohanchauhan/taskflow/backend/internal/pkg/logger"
+	"github.com/rohanchauhan02/taskflow-rohanchauhan/backend/internal/config"
+	"github.com/rohanchauhan02/taskflow-rohanchauhan/backend/internal/pkg/logger"
 	"gorm.io/driver/postgres"
 	"gorm.io/gorm"
 )

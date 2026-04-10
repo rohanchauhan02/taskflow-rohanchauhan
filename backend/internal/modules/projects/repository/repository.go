@@ -4,7 +4,7 @@ import (
 	"context"
 
 	"github.com/google/uuid"
-	"github.com/rohanchauhan/taskflow/backend/internal/models"
+	"github.com/rohanchauhan02/taskflow-rohanchauhan/backend/internal/models"
 	"gorm.io/gorm"
 )
 

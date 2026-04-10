@@ -5,10 +5,10 @@ import (
 
 	"github.com/google/uuid"
 	"github.com/ocuris/flux"
-	"github.com/rohanchauhan/taskflow/backend/internal/dto"
-	"github.com/rohanchauhan/taskflow/backend/internal/models"
-	"github.com/rohanchauhan/taskflow/backend/internal/modules/tasks/usecase"
-	"github.com/rohanchauhan/taskflow/backend/internal/pkg/ctx"
+	"github.com/rohanchauhan02/taskflow-rohanchauhan/backend/internal/dto"
+	"github.com/rohanchauhan02/taskflow-rohanchauhan/backend/internal/models"
+	"github.com/rohanchauhan02/taskflow-rohanchauhan/backend/internal/modules/tasks/usecase"
+	"github.com/rohanchauhan02/taskflow-rohanchauhan/backend/internal/pkg/ctx"
 )
 
 type TaskHandler struct {

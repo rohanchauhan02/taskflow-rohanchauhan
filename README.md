@@ -39,7 +39,7 @@ Ensure you have **Docker** and **Docker Compose** installed.
 
 1.  **Clone the repository:**
     ```bash
-    git clone https://github.com/rohanchauhan/taskflow
+    git clone https://github.com/rohanchauhan02/taskflow-rohanchauhan
     cd taskflow
     ```
 

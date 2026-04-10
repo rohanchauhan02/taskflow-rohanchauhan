@@ -11,29 +11,29 @@ import (
 	"time"
 
 	"github.com/ocuris/flux"
-	"github.com/rohanchauhan/taskflow/backend/internal/config"
-	"github.com/rohanchauhan/taskflow/backend/internal/pkg/database"
-	"github.com/rohanchauhan/taskflow/backend/internal/pkg/middleware"
+	"github.com/rohanchauhan02/taskflow-rohanchauhan/backend/internal/config"
+	"github.com/rohanchauhan02/taskflow-rohanchauhan/backend/internal/pkg/database"
+	"github.com/rohanchauhan02/taskflow-rohanchauhan/backend/internal/pkg/middleware"
 
 	// Auth Module
-	authDelivery "github.com/rohanchauhan/taskflow/backend/internal/modules/auth/delivery/https"
-	authRepo "github.com/rohanchauhan/taskflow/backend/internal/modules/auth/repository"
-	authUsecase "github.com/rohanchauhan/taskflow/backend/internal/modules/auth/usecase"
+	authDelivery "github.com/rohanchauhan02/taskflow-rohanchauhan/backend/internal/modules/auth/delivery/https"
+	authRepo "github.com/rohanchauhan02/taskflow-rohanchauhan/backend/internal/modules/auth/repository"
+	authUsecase "github.com/rohanchauhan02/taskflow-rohanchauhan/backend/internal/modules/auth/usecase"
 
 	// Health Module
-	healthDelivery "github.com/rohanchauhan/taskflow/backend/internal/modules/health/delivery/https"
-	healthRepo "github.com/rohanchauhan/taskflow/backend/internal/modules/health/repository"
-	healthUsecase "github.com/rohanchauhan/taskflow/backend/internal/modules/health/usecase"
+	healthDelivery "github.com/rohanchauhan02/taskflow-rohanchauhan/backend/internal/modules/health/delivery/https"
+	healthRepo "github.com/rohanchauhan02/taskflow-rohanchauhan/backend/internal/modules/health/repository"
+	healthUsecase "github.com/rohanchauhan02/taskflow-rohanchauhan/backend/internal/modules/health/usecase"
 
 	// Projects Module
-	projectDelivery "github.com/rohanchauhan/taskflow/backend/internal/modules/projects/delivery/https"
-	projectRepo "github.com/rohanchauhan/taskflow/backend/internal/modules/projects/repository"
-	projectUsecase "github.com/rohanchauhan/taskflow/backend/internal/modules/projects/usecase"
+	projectDelivery "github.com/rohanchauhan02/taskflow-rohanchauhan/backend/internal/modules/projects/delivery/https"
+	projectRepo "github.com/rohanchauhan02/taskflow-rohanchauhan/backend/internal/modules/projects/repository"
+	projectUsecase "github.com/rohanchauhan02/taskflow-rohanchauhan/backend/internal/modules/projects/usecase"
 
 	// Tasks Module
-	taskDelivery "github.com/rohanchauhan/taskflow/backend/internal/modules/tasks/delivery/https"
-	taskRepo "github.com/rohanchauhan/taskflow/backend/internal/modules/tasks/repository"
-	taskUsecase "github.com/rohanchauhan/taskflow/backend/internal/modules/tasks/usecase"
+	taskDelivery "github.com/rohanchauhan02/taskflow-rohanchauhan/backend/internal/modules/tasks/delivery/https"
+	taskRepo "github.com/rohanchauhan02/taskflow-rohanchauhan/backend/internal/modules/tasks/repository"
+	taskUsecase "github.com/rohanchauhan02/taskflow-rohanchauhan/backend/internal/modules/tasks/usecase"
 )
 
 func Init() {

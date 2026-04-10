@@ -4,7 +4,7 @@ import (
 	"net/http"
 
 	"github.com/ocuris/flux"
-	"github.com/rohanchauhan/taskflow/backend/internal/modules/health"
+	"github.com/rohanchauhan02/taskflow-rohanchauhan/backend/internal/modules/health"
 )
 
 type Handler struct {

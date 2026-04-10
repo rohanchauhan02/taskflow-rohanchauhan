@@ -1,4 +1,4 @@
-module github.com/rohanchauhan/taskflow/backend
+module github.com/rohanchauhan02/taskflow-rohanchauhan/backend
 
 go 1.25.0
 

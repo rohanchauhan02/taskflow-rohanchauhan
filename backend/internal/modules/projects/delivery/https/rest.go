@@ -5,9 +5,9 @@ import (
 
 	"github.com/google/uuid"
 	"github.com/ocuris/flux"
-	"github.com/rohanchauhan/taskflow/backend/internal/dto"
-	"github.com/rohanchauhan/taskflow/backend/internal/modules/projects/usecase"
-	"github.com/rohanchauhan/taskflow/backend/internal/pkg/ctx"
+	"github.com/rohanchauhan02/taskflow-rohanchauhan/backend/internal/dto"
+	"github.com/rohanchauhan02/taskflow-rohanchauhan/backend/internal/modules/projects/usecase"
+	"github.com/rohanchauhan02/taskflow-rohanchauhan/backend/internal/pkg/ctx"
 )
 
 type ProjectHandler struct {
@@ -18,7 +18,7 @@ func NewHandler(api *flux.Flux, usecase usecase.ProjectUsecase, authMid flux.Mid
 	handler := &ProjectHandler{usecase: usecase}
 
 	projects := api.Group("/projects", "Projects", authMid)
-	
+
 	projects.GET("", ctx.Wrap(handler.List), flux.Info{
 		Summary:     "List Projects",
 		Description: "Retrieve all projects owned/created by or assigned to the authenticated user.",

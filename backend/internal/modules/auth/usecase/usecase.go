@@ -6,9 +6,9 @@ import (
 	"time"
 
 	"github.com/golang-jwt/jwt/v5"
-	"github.com/rohanchauhan/taskflow/backend/internal/config"
-	"github.com/rohanchauhan/taskflow/backend/internal/models"
-	"github.com/rohanchauhan/taskflow/backend/internal/modules/auth/repository"
+	"github.com/rohanchauhan02/taskflow-rohanchauhan/backend/internal/config"
+	"github.com/rohanchauhan02/taskflow-rohanchauhan/backend/internal/models"
+	"github.com/rohanchauhan02/taskflow-rohanchauhan/backend/internal/modules/auth/repository"
 	"golang.org/x/crypto/bcrypt"
 )
 
