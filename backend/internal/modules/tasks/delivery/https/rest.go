@@ -7,15 +7,16 @@ import (
 	"github.com/ocuris/flux"
 	"github.com/rohanchauhan02/taskflow-rohanchauhan/backend/internal/dto"
 	"github.com/rohanchauhan02/taskflow-rohanchauhan/backend/internal/models"
+	"github.com/rohanchauhan02/taskflow-rohanchauhan/backend/internal/modules/tasks"
 	"github.com/rohanchauhan02/taskflow-rohanchauhan/backend/internal/modules/tasks/usecase"
 	"github.com/rohanchauhan02/taskflow-rohanchauhan/backend/internal/pkg/ctx"
 )
 
 type TaskHandler struct {
-	usecase usecase.TaskUsecase
+	usecase tasks.Usecase
 }
 
-func NewHandler(api *flux.Flux, usecase usecase.TaskUsecase, authMid flux.MiddlewareFunc) {
+func NewHandler(api *flux.Flux, usecase tasks.Usecase, authMid flux.MiddlewareFunc) {
 	handler := &TaskHandler{usecase: usecase}
 
 	// Group routes as defined in requirements

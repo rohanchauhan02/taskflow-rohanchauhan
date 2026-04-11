@@ -8,7 +8,7 @@ import (
 	"github.com/golang-jwt/jwt/v5"
 	"github.com/rohanchauhan02/taskflow-rohanchauhan/backend/internal/config"
 	"github.com/rohanchauhan02/taskflow-rohanchauhan/backend/internal/models"
-	"github.com/rohanchauhan02/taskflow-rohanchauhan/backend/internal/modules/auth/repository"
+	"github.com/rohanchauhan02/taskflow-rohanchauhan/backend/internal/modules/auth"
 	"golang.org/x/crypto/bcrypt"
 )
 
@@ -17,18 +17,12 @@ var (
 	ErrInvalidCredentials = errors.New("invalid email or password")
 )
 
-type AuthUsecase interface {
-	Register(ctx context.Context, name, email, password string) (*models.User, string, error)
-	Login(ctx context.Context, email, password string) (*models.User, string, error)
-	ValidateToken(tokenString string) (*jwt.MapClaims, error)
-}
-
 type authUsecase struct {
-	repo repository.AuthRepository
+	repo auth.Repository
 	cfg  config.ImmutableConfig
 }
 
-func NewAuthUsecase(repo repository.AuthRepository, cfg config.ImmutableConfig) AuthUsecase {
+func NewAuthUsecase(repo auth.Repository, cfg config.ImmutableConfig) auth.Usecase {
 	return &authUsecase{repo: repo, cfg: cfg}
 }
 

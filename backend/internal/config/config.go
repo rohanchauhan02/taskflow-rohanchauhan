@@ -25,6 +25,7 @@ type DBConfig struct {
 }
 
 // ImmutableConfig defines the read-only interface for accessing configuration
+//go:generate mockgen -destination=../../files/mocks/config/config_mock.go -package=config_mock github.com/rohanchauhan02/taskflow-rohanchauhan/backend/internal/config ImmutableConfig
 type ImmutableConfig interface {
 	GetPort() int
 	GetDBConf() DBConfig

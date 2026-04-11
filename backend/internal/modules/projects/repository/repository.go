@@ -5,23 +5,15 @@ import (
 
 	"github.com/google/uuid"
 	"github.com/rohanchauhan02/taskflow-rohanchauhan/backend/internal/models"
+	"github.com/rohanchauhan02/taskflow-rohanchauhan/backend/internal/modules/projects"
 	"gorm.io/gorm"
 )
-
-type ProjectRepository interface {
-	Create(ctx context.Context, project *models.Project) error
-	GetByID(ctx context.Context, id uuid.UUID) (*models.Project, error)
-	List(ctx context.Context, userID uuid.UUID) ([]models.Project, error)
-	Update(ctx context.Context, project *models.Project) error
-	Delete(ctx context.Context, id uuid.UUID) error
-	GetStats(ctx context.Context, id uuid.UUID) (map[string]int64, map[string]int64, error)
-}
 
 type projectRepository struct {
 	db *gorm.DB
 }
 
-func NewProjectRepository(db *gorm.DB) ProjectRepository {
+func NewProjectRepository(db *gorm.DB) projects.Repository {
 	return &projectRepository{db: db}
 }
 

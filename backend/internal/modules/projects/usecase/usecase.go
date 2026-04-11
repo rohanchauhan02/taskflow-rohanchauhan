@@ -6,8 +6,8 @@ import (
 
 	"github.com/google/uuid"
 	"github.com/rohanchauhan02/taskflow-rohanchauhan/backend/internal/models"
-	"github.com/rohanchauhan02/taskflow-rohanchauhan/backend/internal/modules/projects/repository"
-	taskRepo "github.com/rohanchauhan02/taskflow-rohanchauhan/backend/internal/modules/tasks/repository"
+	"github.com/rohanchauhan02/taskflow-rohanchauhan/backend/internal/modules/projects"
+	taskRepo "github.com/rohanchauhan02/taskflow-rohanchauhan/backend/internal/modules/tasks"
 )
 
 var (
@@ -15,21 +15,12 @@ var (
 	ErrUnauthorized    = errors.New("unauthorized action")
 )
 
-type ProjectUsecase interface {
-	CreateProject(ctx context.Context, userID uuid.UUID, name, description string) (*models.Project, error)
-	GetProject(ctx context.Context, userID uuid.UUID, id uuid.UUID) (*models.Project, []models.Task, error)
-	ListProjects(ctx context.Context, userID uuid.UUID) ([]models.Project, error)
-	UpdateProject(ctx context.Context, userID uuid.UUID, id uuid.UUID, name, description string) (*models.Project, error)
-	DeleteProject(ctx context.Context, userID uuid.UUID, id uuid.UUID) error
-	GetProjectStats(ctx context.Context, userID uuid.UUID, id uuid.UUID) (map[string]int64, map[string]int64, error)
-}
-
 type projectUsecase struct {
-	repo     repository.ProjectRepository
-	taskRepo taskRepo.TaskRepository
+	repo     projects.Repository
+	taskRepo taskRepo.Repository
 }
 
-func NewProjectUsecase(repo repository.ProjectRepository, taskRepo taskRepo.TaskRepository) ProjectUsecase {
+func NewProjectUsecase(repo projects.Repository, taskRepo taskRepo.Repository) projects.Usecase {
 	return &projectUsecase{repo: repo, taskRepo: taskRepo}
 }
 
@@ -55,11 +46,6 @@ func (u *projectUsecase) GetProject(ctx context.Context, userID uuid.UUID, id uu
 	if project == nil {
 		return nil, nil, ErrProjectNotFound
 	}
-
-	// Check if user has access (owner, or has tasks in it - handled by logic here or implied)
-	// For simplicity, we check if they are owner or have access via tasks in the ListProjects but here let's just check owner or if tasks exist for them.
-	// Actually, the requirements say "List projects the current user owns or has tasks in".
-	// For GET /projects/:id, we should probably allow access if they satisfy the same criteria.
 
 	tasks, err := u.taskRepo.ListByProject(ctx, id, "", uuid.Nil)
 	if err != nil {

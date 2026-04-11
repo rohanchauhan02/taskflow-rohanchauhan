@@ -5,22 +5,15 @@ import (
 
 	"github.com/google/uuid"
 	"github.com/rohanchauhan02/taskflow-rohanchauhan/backend/internal/models"
+	"github.com/rohanchauhan02/taskflow-rohanchauhan/backend/internal/modules/tasks"
 	"gorm.io/gorm"
 )
-
-type TaskRepository interface {
-	Create(ctx context.Context, task *models.Task) error
-	GetByID(ctx context.Context, id uuid.UUID) (*models.Task, error)
-	ListByProject(ctx context.Context, projectID uuid.UUID, status string, assigneeID uuid.UUID) ([]models.Task, error)
-	Update(ctx context.Context, task *models.Task) error
-	Delete(ctx context.Context, id uuid.UUID) error
-}
 
 type taskRepository struct {
 	db *gorm.DB
 }
 
-func NewTaskRepository(db *gorm.DB) TaskRepository {
+func NewTaskRepository(db *gorm.DB) tasks.Repository {
 	return &taskRepository{db: db}
 }
 

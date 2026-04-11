@@ -6,15 +6,16 @@ import (
 	"github.com/google/uuid"
 	"github.com/ocuris/flux"
 	"github.com/rohanchauhan02/taskflow-rohanchauhan/backend/internal/dto"
+	"github.com/rohanchauhan02/taskflow-rohanchauhan/backend/internal/modules/projects"
 	"github.com/rohanchauhan02/taskflow-rohanchauhan/backend/internal/modules/projects/usecase"
 	"github.com/rohanchauhan02/taskflow-rohanchauhan/backend/internal/pkg/ctx"
 )
 
 type ProjectHandler struct {
-	usecase usecase.ProjectUsecase
+	usecase projects.Usecase
 }
 
-func NewHandler(api *flux.Flux, usecase usecase.ProjectUsecase, authMid flux.MiddlewareFunc) {
+func NewHandler(api *flux.Flux, usecase projects.Usecase, authMid flux.MiddlewareFunc) {
 	handler := &ProjectHandler{usecase: usecase}
 
 	projects := api.Group("/projects", "Projects", authMid)

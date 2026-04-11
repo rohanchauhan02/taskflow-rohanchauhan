@@ -13,7 +13,7 @@ import (
 func RunSeeders(db *gorm.DB, cfg config.ImmutableConfig) {
 	files, err := os.ReadDir("database/seeders")
 	if err != nil {
-		log.Errorf("Could "+"not read seeders directory: %v", err)
+		log.Errorf("Could not read seeders directory: %v", err)
 		return
 	}
 
@@ -25,7 +25,7 @@ func RunSeeders(db *gorm.DB, cfg config.ImmutableConfig) {
 		path := filepath.Join("database/seeders", file.Name())
 		content, err := os.ReadFile(path)
 		if err != nil {
-			log.Errorf("Could "+"not read seed file %s: %v", file.Name(), err)
+			log.Errorf("Could not read seed file %s: %v", file.Name(), err)
 			continue
 		}
 
@@ -37,7 +37,7 @@ func RunSeeders(db *gorm.DB, cfg config.ImmutableConfig) {
 				continue
 			}
 			if err := db.WithContext(context.Background()).Exec(stmt).Error; err != nil {
-				log.Errorf("Could "+"not run seeder stmt in %s: %v", file.Name(), err)
+				log.Errorf("Could not run seeder stmt in %s: %v", file.Name(), err)
 				continue
 			}
 		}

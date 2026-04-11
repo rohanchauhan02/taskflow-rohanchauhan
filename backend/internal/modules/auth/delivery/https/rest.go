@@ -5,15 +5,16 @@ import (
 
 	"github.com/ocuris/flux"
 	"github.com/rohanchauhan02/taskflow-rohanchauhan/backend/internal/dto"
+	"github.com/rohanchauhan02/taskflow-rohanchauhan/backend/internal/modules/auth"
 	"github.com/rohanchauhan02/taskflow-rohanchauhan/backend/internal/modules/auth/usecase"
 	"github.com/rohanchauhan02/taskflow-rohanchauhan/backend/internal/pkg/ctx"
 )
 
 type Handler struct {
-	usecase usecase.AuthUsecase
+	usecase auth.Usecase
 }
 
-func NewHandler(api *flux.Flux, usecase usecase.AuthUsecase) {
+func NewHandler(api *flux.Flux, usecase auth.Usecase) {
 	handler := &Handler{usecase: usecase}
 
 	auth := api.Group("/auth", "Auth")

@@ -6,8 +6,8 @@ import (
 
 	"github.com/google/uuid"
 	"github.com/rohanchauhan02/taskflow-rohanchauhan/backend/internal/models"
-	"github.com/rohanchauhan02/taskflow-rohanchauhan/backend/internal/modules/projects/repository"
-	taskRepo "github.com/rohanchauhan02/taskflow-rohanchauhan/backend/internal/modules/tasks/repository"
+	"github.com/rohanchauhan02/taskflow-rohanchauhan/backend/internal/modules/projects"
+	"github.com/rohanchauhan02/taskflow-rohanchauhan/backend/internal/modules/tasks"
 )
 
 var (
@@ -15,19 +15,12 @@ var (
 	ErrUnauthorized = errors.New("unauthorized action")
 )
 
-type TaskUsecase interface {
-	CreateTask(ctx context.Context, userID uuid.UUID, task *models.Task) (*models.Task, error)
-	ListTasks(ctx context.Context, projectID uuid.UUID, status string, assigneeID uuid.UUID) ([]models.Task, error)
-	UpdateTask(ctx context.Context, userID uuid.UUID, taskID uuid.UUID, input *models.Task) (*models.Task, error)
-	DeleteTask(ctx context.Context, userID uuid.UUID, id uuid.UUID) error
-}
-
 type taskUsecase struct {
-	repo        taskRepo.TaskRepository
-	projectRepo repository.ProjectRepository
+	repo        tasks.Repository
+	projectRepo projects.Repository
 }
 
-func NewTaskUsecase(repo taskRepo.TaskRepository, projectRepo repository.ProjectRepository) TaskUsecase {
+func NewTaskUsecase(repo tasks.Repository, projectRepo projects.Repository) tasks.Usecase {
 	return &taskUsecase{repo: repo, projectRepo: projectRepo}
 }
 

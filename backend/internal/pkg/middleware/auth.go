@@ -5,11 +5,11 @@ import (
 	"strings"
 
 	"github.com/ocuris/flux"
-	"github.com/rohanchauhan02/taskflow-rohanchauhan/backend/internal/modules/auth/usecase"
+	"github.com/rohanchauhan02/taskflow-rohanchauhan/backend/internal/modules/auth"
 	"github.com/rohanchauhan02/taskflow-rohanchauhan/backend/internal/pkg/ctx"
 )
 
-func AuthMiddleware(authUsecase usecase.AuthUsecase) flux.MiddlewareFunc {
+func AuthMiddleware(authUsecase auth.Usecase) flux.MiddlewareFunc {
 	return func(next flux.HandlerFunc) flux.HandlerFunc {
 		return func(c *flux.Context) error {
 			authHeader := c.Request.Header.Get("Authorization")
