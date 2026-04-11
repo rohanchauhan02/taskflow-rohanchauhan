@@ -220,8 +220,6 @@ func TestAuthUsecase_ValidateToken(t *testing.T) {
 		mockCfg := config_mock.NewMockImmutableConfig(ctrl)
 		uc := NewAuthUsecase(mockRepo, mockCfg)
 
-		mockCfg.EXPECT().GetJWTSecret().Return(secret)
-
 		result, err := uc.ValidateToken("not-a-jwt")
 
 		assert.Error(t, err)
