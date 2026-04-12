@@ -6,6 +6,9 @@ import (
 
 	"github.com/google/uuid"
 	"github.com/ocuris/flux"
+	"go.opentelemetry.io/otel"
+	"go.opentelemetry.io/otel/attribute"
+	"go.opentelemetry.io/otel/codes"
 )
 
 // UserIDKey is the key used to store the user ID in the request context.
@@ -40,9 +43,37 @@ func (c *Context) UserID() (uuid.UUID, error) {
 }
 
 // Wrap converts a custom Context handler into a standard flux.HandlerFunc.
+// It also adds tracing and error reporting.
 func Wrap(h HandlerFunc) flux.HandlerFunc {
+	tracer := otel.Tracer("http-handler")
+
 	return func(c *flux.Context) error {
-		return h(&Context{Context: c})
+		ctx, span := tracer.Start(c.Request.Context(), c.Request.Method+" "+c.Request.URL.Path)
+		defer span.End()
+
+		// Update request context with trace info
+		c.Request = c.Request.WithContext(ctx)
+
+		// Set span attributes
+		span.SetAttributes(
+			attribute.String("http.method", c.Request.Method),
+			attribute.String("http.path", c.Request.URL.Path),
+		)
+
+		// Recovery
+		defer func() {
+			if r := recover(); r != nil {
+				span.RecordError(errors.New("panic occurred"))
+				span.SetStatus(codes.Error, "panic")
+			}
+		}()
+
+		err := h(&Context{Context: c})
+		if err != nil {
+			span.RecordError(err)
+			span.SetStatus(codes.Error, err.Error())
+		}
+		return err
 	}
 }
 

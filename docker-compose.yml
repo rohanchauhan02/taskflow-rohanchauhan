@@ -36,6 +36,7 @@ services:
       JWT_SECRET: ${JWT_SECRET:-super-secret-key-change-it-in-prod}
       JWT_EXPIRY_HOURS: 24
       BCRYPT_COST: 12
+      JAEGER_URL: jaeger:4317
     ports:
       - "${BE_PORT:-8080}:${BE_PORT:-8080}"
 
@@ -84,6 +85,14 @@ services:
     depends_on:
       - db
       - sonarqube_db
+
+  jaeger:
+    image: jaegertracing/all-in-one:latest
+    container_name: taskflow_jaeger
+    ports:
+      - "16686:16686" # UI
+      - "4317:4317" # OTLP gRPC
+      - "4318:4318" # OTLP HTTP
 
 volumes:
   postgres_data:

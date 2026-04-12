@@ -8,6 +8,7 @@ import (
 
 	"github.com/rohanchauhan02/taskflow-rohanchauhan/backend/internal/config"
 	"github.com/rohanchauhan02/taskflow-rohanchauhan/backend/internal/pkg/logger"
+	"github.com/uptrace/opentelemetry-go-extra/otelgorm"
 	"gorm.io/driver/postgres"
 	"gorm.io/gorm"
 )
@@ -64,6 +65,10 @@ func (d *database) InitClient(ctx context.Context) (*gorm.DB, error) {
 			})
 
 			if err == nil {
+				// 📊 Instrument GORM with OpenTelemetry
+				if diagErr := db.Use(otelgorm.NewPlugin()); diagErr != nil {
+					log.Errorf("Failed to use otelgorm plugin: %v", diagErr)
+				}
 				break
 			}
 

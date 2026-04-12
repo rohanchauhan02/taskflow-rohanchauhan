@@ -4,35 +4,26 @@ TaskFlow is a robust, minimal task management system built with Go. This project
 
 ## 1. Overview
 
-TaskFlow allows users to manage projects and tasks efficiently. It features a RESTful API with secure JWT authentication, relational data modeling with PostgreSQL, and structured logging.
+TaskFlow allows users to manage projects and tasks efficiently. It features a RESTful API with secure JWT authentication, relational data modeling with PostgreSQL, and high-fidelity observability.
 
 **Tech Stack:**
 - **Backend:** Go 1.25
 - **Database:** PostgreSQL 16
+- **Tracing:** OpenTelemetry (OTel) + Jaeger
+- **Static Analysis:** SonarQube
+- **Admin Tools:** pgAdmin 4
 - **Framework:** Flux (Custom high-performance Go framework)
-- **Data Access:** GORM (Object Relational Mapper)
-- **Authentication:** JWT (HS256) with bcrypt password hashing (cost 12)
-- **Pagination:** Support for `?page=` and `?limit=` on all list endpoints
+- **Data Access:** GORM with OTel instrumentation
+- **Authentication:** JWT (HS256) with bcrypt hashing
 - **Containerization:** Docker & Docker Compose
-- **Migrations:** Goose (integrated into application startup via Go API)
 
-## 2. Architecture Decisions
+## 2. Infrastructure & Observability
 
-### Structure
-I followed a **Modular Clean Architecture** pattern combined with **Repository-UseCase-Delivery** separation.
-- `cmd/api`: The application entry point.
-- `internal/app`: Centralized dependency injection and graceful shutdown logic.
-- `internal/config`: Singleton configuration management using `envconfig` for type-safe environment access.
-- `internal/dto`: Data Transfer Objects (DTOs) used to decouple the external API surface from internal domain models.
-- `internal/modules`: Domain-specific logic isolated into `auth`, `projects`, and `tasks`.
-- `database/migrations`: Timestamp-based SQL migrations managed by **Goose**.
-- `database/seeders`: Standalone SQL seed scripts for pre-populating the environment.
+This project includes a complete monitoring and quality stack:
 
-### Key Decisions & Tradeoffs
-- **DTO Layer:** I implemented a dedicated DTO layer for all requests and responses. This ensures that internal database changes (models) don't accidentally break the public API and allows for granular control over JSON serialization.
-- **Goose over GORM Auto-Migrate:** To maintain full control over the database schema, I used Goose for SQL-based migrations instead of GORM's auto-migration feature.
-- **Integrated Setup:** Both migrations and seeders run automatically on application startup, providing a "zero-touch" developer experience.
-- **Structured Logging:** Switched from standard `log` to `slog` for better observability and log parsing.
+- **Jaeger ([http://localhost:16686](http://localhost:16686))**: Visualizes performance traces. You can see how long every API request and SQL query takes.
+- **SonarQube ([http://localhost:9000](http://localhost:9000))**: Self-hosted code quality and security analysis.
+- **pgAdmin ([http://localhost:5050](http://localhost:5050))**: Web-based interface for managing the PostgreSQL databases.
 
 ## 3. Running Locally
 
@@ -46,33 +37,33 @@ Ensure you have **Docker** and **Docker Compose** installed.
 
 2.  **Setup Environment:**
     ```bash
-    cp backend/.env.example backend/.env
+    cp .env.example .env
     ```
 
-3.  **Start the services:**
+3.  **Start all services:**
     ```bash
-    make run
-    ```
-    OR
-    ```bash
-    docker compose up --build
+    make up
     ```
     The API will be available at `http://localhost:8080`.
     Interactive Documentation: `http://localhost:8080/docs`
 
-## 4. Running Migrations
+## 4. Makefile Commands
 
-Migrations and Seeders run **automatically** on application startup. To manage them manually via the host, ensure `goose` is installed and run:
-```bash
-make migrate-up
-```
+| Command | Description |
+| :--- | :--- |
+| `make up` | Build and start all services in detached mode |
+| `make logs` | Follow the API application logs |
+| `make test` | Run all unit tests locally |
+| `make sonar-up` | Start the SonarQube infrastructure |
+| `make sonar-scan` | Run a code quality scan (requires `SONAR_TOKEN`) |
+| `make reset` | **Wipe all data** and restart the entire stack fresh |
 
 ## 5. Test Credentials
 
 The database is pre-seeded with a test user:
 - **Email:** `test@example.com`
 - **Password:** `password123`
-- **Project ID:** `550e8400-e29b-41d4-a716-446655440001` (Pre-seeded Project)
+- **Project ID:** `550e8400-e29b-41d4-a716-446655440001`
 
 ## 6. API Reference
 
@@ -81,21 +72,15 @@ The database is pre-seeded with a test user:
 - `POST /auth/login`: Exchange credentials for a JWT.
 
 ### Projects
-- `GET /projects`: List projects the current user owns, created, or is assigned tasks in. Supports `?page=` and `?limit=`.
+- `GET /projects`: List projects owned or assigned. Supports `?page=` and `?limit=`.
 - `POST /projects`: Create a new project.
-- `GET /projects/:id`: Get project details and all its tasks.
-- `PATCH /projects/:id`: Update name/description (Project Owner only).
-- `DELETE /projects/:id`: Delete project and all its tasks (Project Owner only).
-- `GET /projects/:id/stats`: Get task counts by status and by assignee.
+- `GET /projects/:id/stats`: Get task counts by status and assignee.
 
 ### Tasks
-- `GET /projects/:id/tasks`: List tasks — supports `?status=`, `?assignee=`, `?page=`, and `?limit=` filters.
-- `POST /projects/:id/tasks`: Create a task within a project.
-- `PATCH /tasks/:id`: Update task attributes (Owner/Creator only).
-- `DELETE /tasks/:id`: Delete task (Project Owner or Task Creator only).
+- `GET /projects/:id/tasks`: List tasks with filters for status and assignee.
+- `POST /projects/:id/tasks`: Add a task to a project.
+- `PATCH /tasks/:id`: Update task status/priority.
+- `DELETE /tasks/:id`: Remove a task.
 
-## 7. What I'd Do With More Time
-
-1.  **Integration Tests:** Add a full test suite using `testcontainers-go` for database-backed integration testing.
-2.  **Real-time Notifications:** Implement WebSockets to broadcast task updates to assigned members.
-4.  **Audit Logs:** Add a global audit logging system to track who changed what in the project workspaces.
+---
+*Developed as a high-fidelity coding demonstration.*
