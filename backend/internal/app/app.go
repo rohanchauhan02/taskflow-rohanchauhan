@@ -3,7 +3,7 @@ package app
 import (
 	"context"
 	"fmt"
-	"log"
+	"log/slog"
 	"net/http"
 	"os"
 	"os/signal"
@@ -39,13 +39,15 @@ import (
 func Init() {
 	cfg, err := config.MustLoad()
 	if err != nil {
-		log.Fatalf("Critical: Failed to load config: %v", err)
+		slog.Error("Failed to load config", "error", err)
+		os.Exit(1)
 	}
 
 	pgClient := database.NewPostgressClient(cfg)
 	db, err := pgClient.InitClient(context.Background())
 	if err != nil {
-		log.Fatalf("Critical: Failed to connect to database: %v", err)
+		slog.Error("Failed to connect to database", "error", err)
+		os.Exit(1)
 	}
 
 	// Auto-migrations can still be triggered here or inside InitClient
@@ -100,21 +102,21 @@ func Init() {
 
 	go func() {
 		port := cfg.GetPort()
-		log.Printf("Starting server on port %d", port)
+		slog.Info("Starting server", "port", port)
 		if err := app.Start(fmt.Sprintf(":%d", port)); err != nil && err != http.ErrServerClosed {
 			panic(err)
 		}
 	}()
 
 	<-quit
-	fmt.Println("Shutting down...")
+	slog.Info("Shutting down...")
 
 	// Create a deadline to wait for
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
 
 	if err := app.Stop(ctx); err != nil {
-		log.Fatalf("Server forced to shutdown: %v", err)
+		slog.Error("Server forced to shutdown", "error", err)
 	}
 
 	// Then close the Database (once requests are finished)
@@ -122,5 +124,5 @@ func Init() {
 	if err == nil {
 		sqlDB.Close()
 	}
-	fmt.Println("Cleanup complete.")
+	slog.Info("Cleanup complete.")
 }

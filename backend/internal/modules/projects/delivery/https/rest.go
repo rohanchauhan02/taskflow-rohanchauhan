@@ -63,7 +63,10 @@ func (h *ProjectHandler) List(c *ctx.Context) error {
 		return c.JSON(http.StatusUnauthorized, map[string]string{"error": "unauthorized"})
 	}
 
-	projects, err := h.usecase.ListProjects(c.Request.Context(), userID)
+	page := c.QueryInt("page", 1)
+	limit := c.QueryInt("limit", 10)
+
+	projects, total, err := h.usecase.ListProjects(c.Request.Context(), userID, page, limit)
 	if err != nil {
 		return c.JSON(http.StatusInternalServerError, map[string]string{"error": "failed to list projects"})
 	}
@@ -73,7 +76,17 @@ func (h *ProjectHandler) List(c *ctx.Context) error {
 		resps[i] = dto.ToProjectResponse(&p, nil)
 	}
 
-	return c.JSON(http.StatusOK, map[string]interface{}{"projects": resps})
+	totalPages := int((total + int64(limit) - 1) / int64(limit))
+
+	return c.JSON(http.StatusOK, dto.PaginatedProjects{
+		Projects: resps,
+		Meta: dto.PaginationMeta{
+			Total:      total,
+			Page:       page,
+			Limit:      limit,
+			TotalPages: totalPages,
+		},
+	})
 }
 
 func (h *ProjectHandler) Create(c *ctx.Context) error {

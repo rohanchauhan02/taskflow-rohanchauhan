@@ -55,8 +55,15 @@ func (u *projectUsecase) GetProject(ctx context.Context, userID uuid.UUID, id uu
 	return project, tasks, nil
 }
 
-func (u *projectUsecase) ListProjects(ctx context.Context, userID uuid.UUID) ([]models.Project, error) {
-	return u.repo.List(ctx, userID)
+func (u *projectUsecase) ListProjects(ctx context.Context, userID uuid.UUID, page, limit int) ([]models.Project, int64, error) {
+	if page < 1 {
+		page = 1
+	}
+	if limit < 1 {
+		limit = 10
+	}
+	offset := (page - 1) * limit
+	return u.repo.List(ctx, userID, limit, offset)
 }
 
 func (u *projectUsecase) UpdateProject(ctx context.Context, userID uuid.UUID, id uuid.UUID, name, description string) (*models.Project, error) {

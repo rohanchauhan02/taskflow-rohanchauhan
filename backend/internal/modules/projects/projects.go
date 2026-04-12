@@ -11,7 +11,7 @@ import (
 type Repository interface {
 	Create(ctx context.Context, project *models.Project) error
 	GetByID(ctx context.Context, id uuid.UUID) (*models.Project, error)
-	List(ctx context.Context, userID uuid.UUID) ([]models.Project, error)
+	List(ctx context.Context, userID uuid.UUID, limit, offset int) ([]models.Project, int64, error)
 	Update(ctx context.Context, project *models.Project) error
 	Delete(ctx context.Context, id uuid.UUID) error
 	GetStats(ctx context.Context, id uuid.UUID) (map[string]int64, map[string]int64, error)
@@ -21,7 +21,7 @@ type Repository interface {
 type Usecase interface {
 	CreateProject(ctx context.Context, userID uuid.UUID, name, description string) (*models.Project, error)
 	GetProject(ctx context.Context, userID uuid.UUID, projectID uuid.UUID) (*models.Project, []models.Task, error)
-	ListProjects(ctx context.Context, userID uuid.UUID) ([]models.Project, error)
+	ListProjects(ctx context.Context, userID uuid.UUID, page, limit int) ([]models.Project, int64, error)
 	UpdateProject(ctx context.Context, userID uuid.UUID, projectID uuid.UUID, name, description string) (*models.Project, error)
 	DeleteProject(ctx context.Context, userID uuid.UUID, projectID uuid.UUID) error
 	GetProjectStats(ctx context.Context, userID uuid.UUID, projectID uuid.UUID) (map[string]int64, map[string]int64, error)

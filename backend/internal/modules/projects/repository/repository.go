@@ -33,19 +33,32 @@ func (r *projectRepository) GetByID(ctx context.Context, id uuid.UUID) (*models.
 	return &project, nil
 }
 
-func (r *projectRepository) List(ctx context.Context, userID uuid.UUID) ([]models.Project, error) {
+func (r *projectRepository) List(ctx context.Context, userID uuid.UUID, limit, offset int) ([]models.Project, int64, error) {
 	var projects []models.Project
-	// List projects current user owns OR has tasks in
-	err := r.db.WithContext(ctx).Raw(`
-		SELECT DISTINCT p.*
+	var total int64
+
+	baseQuery := `
 		FROM projects p
 		LEFT JOIN tasks t ON p.id = t.project_id
-		WHERE p.owner_id = ? OR t.assignee_id = ? OR t.creator_id = ?
-		ORDER BY p.created_at DESC`, userID, userID, userID).Scan(&projects).Error
+		WHERE p.owner_id = ? OR t.assignee_id = ? OR t.creator_id = ?`
+
+	// Count total distinct projects
+	err := r.db.WithContext(ctx).Raw("SELECT COUNT(DISTINCT p.id) "+baseQuery, userID, userID, userID).Scan(&total).Error
 	if err != nil {
-		return nil, err
+		return nil, 0, err
 	}
-	return projects, nil
+
+	// Fetch page
+	err = r.db.WithContext(ctx).Raw(`
+		SELECT DISTINCT p.* `+baseQuery+`
+		ORDER BY p.created_at DESC
+		LIMIT ? OFFSET ?`, userID, userID, userID, limit, offset).Scan(&projects).Error
+
+	if err != nil {
+		return nil, 0, err
+	}
+
+	return projects, total, nil
 }
 
 func (r *projectRepository) Update(ctx context.Context, project *models.Project) error {

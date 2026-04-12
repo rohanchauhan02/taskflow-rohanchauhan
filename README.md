@@ -12,6 +12,7 @@ TaskFlow allows users to manage projects and tasks efficiently. It features a RE
 - **Framework:** Flux (Custom high-performance Go framework)
 - **Data Access:** GORM (Object Relational Mapper)
 - **Authentication:** JWT (HS256) with bcrypt password hashing (cost 12)
+- **Pagination:** Support for `?page=` and `?limit=` on all list endpoints
 - **Containerization:** Docker & Docker Compose
 - **Migrations:** Goose (integrated into application startup via Go API)
 
@@ -31,7 +32,7 @@ I followed a **Modular Clean Architecture** pattern combined with **Repository-U
 - **DTO Layer:** I implemented a dedicated DTO layer for all requests and responses. This ensures that internal database changes (models) don't accidentally break the public API and allows for granular control over JSON serialization.
 - **Goose over GORM Auto-Migrate:** To maintain full control over the database schema, I used Goose for SQL-based migrations instead of GORM's auto-migration feature.
 - **Integrated Setup:** Both migrations and seeders run automatically on application startup, providing a "zero-touch" developer experience.
-- **Custom Logger:** Used a structured `slog`-based logger with specific prefixes (`POSTGRES`, `HTTP`, `MIGRATION`) for easier debugging.
+- **Structured Logging:** Switched from standard `log` to `slog` for better observability and log parsing.
 
 ## 3. Running Locally
 
@@ -80,7 +81,7 @@ The database is pre-seeded with a test user:
 - `POST /auth/login`: Exchange credentials for a JWT.
 
 ### Projects
-- `GET /projects`: List projects the current user owns, created, or is assigned tasks in.
+- `GET /projects`: List projects the current user owns, created, or is assigned tasks in. Supports `?page=` and `?limit=`.
 - `POST /projects`: Create a new project.
 - `GET /projects/:id`: Get project details and all its tasks.
 - `PATCH /projects/:id`: Update name/description (Project Owner only).
@@ -88,14 +89,13 @@ The database is pre-seeded with a test user:
 - `GET /projects/:id/stats`: Get task counts by status and by assignee.
 
 ### Tasks
-- `GET /projects/:id/tasks`: List tasks — supports `?status=` and `?assignee=` filters.
+- `GET /projects/:id/tasks`: List tasks — supports `?status=`, `?assignee=`, `?page=`, and `?limit=` filters.
 - `POST /projects/:id/tasks`: Create a task within a project.
 - `PATCH /tasks/:id`: Update task attributes (Owner/Creator only).
 - `DELETE /tasks/:id`: Delete task (Project Owner or Task Creator only).
 
 ## 7. What I'd Do With More Time
 
-1.  **Pagination:** Implement pagination on the `GET /projects` and `GET /projects/:id/tasks` endpoints.
-2.  **Integration Tests:** Add a full test suite using `testcontainers-go` for database-backed integration testing.
-3.  **Real-time Notifications:** Implement WebSockets to broadcast task updates to assigned members.
+1.  **Integration Tests:** Add a full test suite using `testcontainers-go` for database-backed integration testing.
+2.  **Real-time Notifications:** Implement WebSockets to broadcast task updates to assigned members.
 4.  **Audit Logs:** Add a global audit logging system to track who changed what in the project workspaces.

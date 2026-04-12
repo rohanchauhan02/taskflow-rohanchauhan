@@ -49,8 +49,15 @@ func (u *taskUsecase) CreateTask(ctx context.Context, userID uuid.UUID, task *mo
 	return task, nil
 }
 
-func (u *taskUsecase) ListTasks(ctx context.Context, projectID uuid.UUID, status string, assigneeID uuid.UUID) ([]models.Task, error) {
-	return u.repo.ListByProject(ctx, projectID, status, assigneeID)
+func (u *taskUsecase) ListTasks(ctx context.Context, projectID uuid.UUID, status string, assigneeID uuid.UUID, page, limit int) ([]models.Task, int64, error) {
+	if page < 1 {
+		page = 1
+	}
+	if limit < 1 {
+		limit = 10
+	}
+	offset := (page - 1) * limit
+	return u.repo.ListByProject(ctx, projectID, status, assigneeID, limit, offset)
 }
 
 func (u *taskUsecase) UpdateTask(ctx context.Context, userID uuid.UUID, taskID uuid.UUID, input *models.Task) (*models.Task, error) {

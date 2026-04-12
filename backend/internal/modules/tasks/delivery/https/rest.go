@@ -29,7 +29,6 @@ func NewHandler(api *flux.Flux, usecase tasks.Usecase, authMid flux.MiddlewareFu
 		Param("status", "query", "Filter by status (todo, in_progress, done)", "string", false).
 		Param("assignee", "query", "Filter by Assignee UUID", "string", false).
 		Response(http.StatusOK, "List of tasks", "application/json", map[string]interface{}{"tasks": []dto.TaskResponse{}}))
-
 	projectTasks.POST("", ctx.Wrap(handler.Create), flux.Info{
 		Summary:     "Create Task",
 		Description: "Add a new task to a project.",
@@ -66,7 +65,10 @@ func (h *TaskHandler) List(c *ctx.Context) error {
 		assigneeID, _ = uuid.Parse(assigneeIDStr)
 	}
 
-	tasks, err := h.usecase.ListTasks(c.Request.Context(), projectID, status, assigneeID)
+	page := c.QueryInt("page", 1)
+	limit := c.QueryInt("limit", 10)
+
+	tasks, total, err := h.usecase.ListTasks(c.Request.Context(), projectID, status, assigneeID, page, limit)
 	if err != nil {
 		return c.JSON(http.StatusInternalServerError, map[string]string{"error": "failed to list tasks"})
 	}
@@ -76,7 +78,17 @@ func (h *TaskHandler) List(c *ctx.Context) error {
 		resps[i] = dto.ToTaskResponse(&t)
 	}
 
-	return c.JSON(http.StatusOK, map[string]interface{}{"tasks": resps})
+	totalPages := int((total + int64(limit) - 1) / int64(limit))
+
+	return c.JSON(http.StatusOK, dto.PaginatedTasks{
+		Tasks: resps,
+		Meta: dto.PaginationMeta{
+			Total:      total,
+			Page:       page,
+			Limit:      limit,
+			TotalPages: totalPages,
+		},
+	})
 }
 
 func (h *TaskHandler) Create(c *ctx.Context) error {

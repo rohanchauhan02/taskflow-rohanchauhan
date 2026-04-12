@@ -33,9 +33,11 @@ func (r *taskRepository) GetByID(ctx context.Context, id uuid.UUID) (*models.Tas
 	return &task, nil
 }
 
-func (r *taskRepository) ListByProject(ctx context.Context, projectID uuid.UUID, status string, assigneeID uuid.UUID) ([]models.Task, error) {
+func (r *taskRepository) ListByProject(ctx context.Context, projectID uuid.UUID, status string, assigneeID uuid.UUID, limit, offset int) ([]models.Task, int64, error) {
 	var tasks []models.Task
-	query := r.db.WithContext(ctx).Where("project_id = ?", projectID)
+	var total int64
+
+	query := r.db.WithContext(ctx).Model(&models.Task{}).Where("project_id = ?", projectID)
 
 	if status != "" {
 		query = query.Where("status = ?", status)
@@ -45,11 +47,18 @@ func (r *taskRepository) ListByProject(ctx context.Context, projectID uuid.UUID,
 		query = query.Where("assignee_id = ?", assigneeID)
 	}
 
-	err := query.Order("created_at DESC").Find(&tasks).Error
-	if err != nil {
-		return nil, err
+	// Count total
+	if err := query.Count(&total).Error; err != nil {
+		return nil, 0, err
 	}
-	return tasks, nil
+
+	// Fetch page
+	err := query.Order("created_at DESC").Limit(limit).Offset(offset).Find(&tasks).Error
+	if err != nil {
+		return nil, 0, err
+	}
+
+	return tasks, total, nil
 }
 
 func (r *taskRepository) Update(ctx context.Context, task *models.Task) error {

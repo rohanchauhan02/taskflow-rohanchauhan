@@ -41,6 +41,23 @@ type TaskResponse struct {
 	UpdatedAt   time.Time  `json:"updated_at"`
 }
 
+type PaginationMeta struct {
+	Total      int64 `json:"total"`
+	Page       int   `json:"page"`
+	Limit      int   `json:"limit"`
+	TotalPages int   `json:"total_pages"`
+}
+
+type PaginatedProjects struct {
+	Projects []ProjectResponse `json:"projects"`
+	Meta     PaginationMeta    `json:"meta"`
+}
+
+type PaginatedTasks struct {
+	Tasks []TaskResponse `json:"tasks"`
+	Meta  PaginationMeta `json:"meta"`
+}
+
 func ToUserResponse(user *models.User) UserResponse {
 	return UserResponse{
 		ID:    user.ID,
