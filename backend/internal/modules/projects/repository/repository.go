@@ -84,7 +84,7 @@ func (r *projectRepository) GetStats(ctx context.Context, id uuid.UUID) (map[str
 	}
 
 	var assigneeStats []struct {
-		AssigneeID uuid.UUID
+		AssigneeID *uuid.UUID
 		Count      int64
 	}
 	err = r.db.WithContext(ctx).Model(&models.Task{}).
@@ -103,7 +103,11 @@ func (r *projectRepository) GetStats(ctx context.Context, id uuid.UUID) (map[str
 
 	assigneeMap := make(map[string]int64)
 	for _, a := range assigneeStats {
-		assigneeMap[a.AssigneeID.String()] = a.Count
+		key := "unassigned"
+		if a.AssigneeID != nil {
+			key = a.AssigneeID.String()
+		}
+		assigneeMap[key] = a.Count
 	}
 
 	return statusMap, assigneeMap, nil
