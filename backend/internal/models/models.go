@@ -6,7 +6,7 @@ import (
 )
 
 type User struct {
-	ID        uuid.UUID `json:"id"`
+	ID        uuid.UUID `gorm:"type:uuid;primaryKey;default:gen_random_uuid()" json:"id"`
 	Name      string    `json:"name"`
 	Email     string    `json:"email"`
 	Password  string    `json:"-"`
@@ -14,10 +14,10 @@ type User struct {
 }
 
 type Project struct {
-	ID          uuid.UUID `json:"id"`
+	ID          uuid.UUID `gorm:"type:uuid;primaryKey;default:gen_random_uuid()" json:"id"`
 	Name        string    `json:"name"`
 	Description string    `json:"description,omitempty"`
-	OwnerID     uuid.UUID `json:"owner_id"`
+	OwnerID     uuid.UUID `gorm:"type:uuid" json:"owner_id"`
 	CreatedAt   time.Time `json:"created_at"`
 }
 
@@ -38,14 +38,14 @@ const (
 )
 
 type Task struct {
-	ID          uuid.UUID    `json:"id"`
+	ID          uuid.UUID    `gorm:"type:uuid;primaryKey;default:gen_random_uuid()" json:"id"`
 	Title       string       `json:"title"`
 	Description string       `json:"description,omitempty"`
 	Status      TaskStatus   `json:"status"`
 	Priority    TaskPriority `json:"priority"`
-	ProjectID   uuid.UUID    `json:"project_id"`
-	CreatorID   uuid.UUID    `json:"creator_id"`
-	AssigneeID  *uuid.UUID   `json:"assignee_id,omitempty"`
+	ProjectID   uuid.UUID    `gorm:"type:uuid" json:"project_id"`
+	CreatorID   uuid.UUID    `gorm:"type:uuid" json:"creator_id"`
+	AssigneeID  *uuid.UUID   `gorm:"type:uuid" json:"assignee_id,omitempty"`
 	DueDate     *time.Time   `json:"due_date,omitempty"`
 	CreatedAt   time.Time    `json:"created_at"`
 	UpdatedAt   time.Time    `json:"updated_at"`
