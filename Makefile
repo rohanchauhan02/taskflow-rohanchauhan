@@ -1,4 +1,4 @@
-.PHONY: build run stop restart clean logs migrate-up migrate-down seed mock
+.PHONY: build run stop restart clean logs migrate-up migrate-down seed mock up down reset
 
 mock:
 	cd backend && go generate ./...
@@ -13,15 +13,21 @@ run:
 	cd backend && go run cmd/api/main.go
 
 build:
-	docker compose build
+	docker compose build --no-cache
 
 up:
-	docker compose up -d
+	docker compose up -d --build
 
 down:
 	docker compose down
 
-restart: down up
+reset:
+	docker compose down -v
+	docker compose up -d --build
+
+restart:
+	docker compose down
+	docker compose up -d --build
 
 clean:
 	docker compose down -v
