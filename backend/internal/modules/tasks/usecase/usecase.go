@@ -5,6 +5,7 @@ import (
 	"errors"
 
 	"github.com/google/uuid"
+	"github.com/rohanchauhan02/taskflow-rohanchauhan/backend/internal/constants"
 	"github.com/rohanchauhan02/taskflow-rohanchauhan/backend/internal/models"
 	"github.com/rohanchauhan02/taskflow-rohanchauhan/backend/internal/modules/projects"
 	"github.com/rohanchauhan02/taskflow-rohanchauhan/backend/internal/modules/tasks"
@@ -36,10 +37,10 @@ func (u *taskUsecase) CreateTask(ctx context.Context, userID uuid.UUID, task *mo
 
 	task.CreatorID = userID
 	if task.Status == "" {
-		task.Status = models.TaskStatusTodo
+		task.Status = constants.TaskStatusTodo
 	}
 	if task.Priority == "" {
-		task.Priority = models.TaskPriorityMedium
+		task.Priority = constants.TaskPriorityMedium
 	}
 
 	if err := u.repo.Create(ctx, task); err != nil {

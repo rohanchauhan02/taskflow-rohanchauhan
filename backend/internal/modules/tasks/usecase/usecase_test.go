@@ -8,6 +8,7 @@ import (
 	"github.com/google/uuid"
 	projects_mock "github.com/rohanchauhan02/taskflow-rohanchauhan/backend/files/mocks/projects"
 	tasks_mock "github.com/rohanchauhan02/taskflow-rohanchauhan/backend/files/mocks/tasks"
+	"github.com/rohanchauhan02/taskflow-rohanchauhan/backend/internal/constants"
 	"github.com/rohanchauhan02/taskflow-rohanchauhan/backend/internal/models"
 	"github.com/stretchr/testify/assert"
 )
@@ -40,7 +41,7 @@ func TestTaskUsecase_CreateTask(t *testing.T) {
 		assert.NotNil(t, result)
 		assert.Equal(t, "New Task", result.Title)
 		assert.Equal(t, userID, result.CreatorID)
-		assert.Equal(t, models.TaskStatusTodo, result.Status)
+		assert.Equal(t, constants.TaskStatusTodo, result.Status)
 	})
 
 	t.Run("ProjectNotFound", func(t *testing.T) {
@@ -76,8 +77,8 @@ func TestTaskUsecase_ListTasks(t *testing.T) {
 		uc := NewTaskUsecase(mockTaskRepo, mockProjectRepo)
 
 		taskList := []models.Task{
-			{ID: uuid.New(), Title: "T1", ProjectID: projectID, Status: models.TaskStatusTodo},
-			{ID: uuid.New(), Title: "T2", ProjectID: projectID, Status: models.TaskStatusDone},
+			{ID: uuid.New(), Title: "T1", ProjectID: projectID, Status: constants.TaskStatusTodo},
+			{ID: uuid.New(), Title: "T2", ProjectID: projectID, Status: constants.TaskStatusDone},
 		}
 		mockTaskRepo.EXPECT().ListByProject(ctx, projectID, "", uuid.Nil, 10, 0).Return(taskList, int64(2), nil)
 
@@ -107,8 +108,8 @@ func TestTaskUsecase_UpdateTask(t *testing.T) {
 			ID:          taskID,
 			Title:       "Original",
 			Description: "Old desc",
-			Status:      models.TaskStatusTodo,
-			Priority:    models.TaskPriorityLow,
+			Status:      constants.TaskStatusTodo,
+			Priority:    constants.TaskPriorityLow,
 			ProjectID:   projectID,
 			CreatorID:   userID,
 		}
@@ -117,14 +118,14 @@ func TestTaskUsecase_UpdateTask(t *testing.T) {
 
 		input := &models.Task{
 			Title:  "Updated Title",
-			Status: models.TaskStatusInProgress,
+			Status: constants.TaskStatusInProgress,
 		}
 
 		result, err := uc.UpdateTask(ctx, userID, taskID, input)
 
 		assert.NoError(t, err)
 		assert.Equal(t, "Updated Title", result.Title)
-		assert.Equal(t, models.TaskStatusInProgress, result.Status)
+		assert.Equal(t, constants.TaskStatusInProgress, result.Status)
 	})
 }
 

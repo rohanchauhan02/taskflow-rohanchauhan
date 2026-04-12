@@ -5,6 +5,7 @@ import (
 
 	"github.com/google/uuid"
 	"github.com/ocuris/flux"
+	"github.com/rohanchauhan02/taskflow-rohanchauhan/backend/internal/constants"
 	"github.com/rohanchauhan02/taskflow-rohanchauhan/backend/internal/dto"
 	"github.com/rohanchauhan02/taskflow-rohanchauhan/backend/internal/models"
 	"github.com/rohanchauhan02/taskflow-rohanchauhan/backend/internal/modules/tasks"
@@ -109,8 +110,8 @@ func (h *TaskHandler) Create(c *ctx.Context) error {
 	task := &models.Task{
 		Title:       req.Title,
 		Description: req.Description,
-		Status:      models.TaskStatus(req.Status),
-		Priority:    models.TaskPriority(req.Priority),
+		Status:      constants.TaskStatus(req.Status),
+		Priority:    constants.TaskPriority(req.Priority),
 		ProjectID:   projectID,
 		AssigneeID:  req.AssigneeID,
 		DueDate:     req.DueDate,
@@ -143,8 +144,8 @@ func (h *TaskHandler) Update(c *ctx.Context) error {
 	input := &models.Task{
 		Title:       req.Title,
 		Description: req.Description,
-		Status:      models.TaskStatus(req.Status),
-		Priority:    models.TaskPriority(req.Priority),
+		Status:      constants.TaskStatus(req.Status),
+		Priority:    constants.TaskPriority(req.Priority),
 		AssigneeID:  req.AssigneeID,
 		DueDate:     req.DueDate,
 	}

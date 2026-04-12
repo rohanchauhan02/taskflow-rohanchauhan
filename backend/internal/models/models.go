@@ -2,6 +2,7 @@ package models
 
 import (
 	"github.com/google/uuid"
+	"github.com/rohanchauhan02/taskflow-rohanchauhan/backend/internal/constants"
 	"gorm.io/gorm"
 	"time"
 )
@@ -36,34 +37,18 @@ func (p *Project) BeforeCreate(tx *gorm.DB) (err error) {
 	return
 }
 
-type TaskStatus string
-
-const (
-	TaskStatusTodo       TaskStatus = "todo"
-	TaskStatusInProgress TaskStatus = "in_progress"
-	TaskStatusDone       TaskStatus = "done"
-)
-
-type TaskPriority string
-
-const (
-	TaskPriorityLow    TaskPriority = "low"
-	TaskPriorityMedium TaskPriority = "medium"
-	TaskPriorityHigh   TaskPriority = "high"
-)
-
 type Task struct {
-	ID          uuid.UUID    `gorm:"type:uuid;primaryKey" json:"id"`
-	Title       string       `json:"title"`
-	Description string       `json:"description,omitempty"`
-	Status      TaskStatus   `json:"status"`
-	Priority    TaskPriority `json:"priority"`
-	ProjectID   uuid.UUID    `gorm:"type:uuid" json:"project_id"`
-	CreatorID   uuid.UUID    `gorm:"type:uuid" json:"creator_id"`
-	AssigneeID  *uuid.UUID   `gorm:"type:uuid" json:"assignee_id,omitempty"`
-	DueDate     *time.Time   `json:"due_date,omitempty"`
-	CreatedAt   time.Time    `json:"created_at"`
-	UpdatedAt   time.Time    `json:"updated_at"`
+	ID          uuid.UUID              `gorm:"type:uuid;primaryKey" json:"id"`
+	Title       string                 `json:"title"`
+	Description string                 `json:"description,omitempty"`
+	Status      constants.TaskStatus   `json:"status"`
+	Priority    constants.TaskPriority `json:"priority"`
+	ProjectID   uuid.UUID              `gorm:"type:uuid" json:"project_id"`
+	CreatorID   uuid.UUID              `gorm:"type:uuid" json:"creator_id"`
+	AssigneeID  *uuid.UUID             `gorm:"type:uuid" json:"assignee_id,omitempty"`
+	DueDate     *time.Time             `gorm:"type:timestamp" json:"due_date,omitempty"`
+	CreatedAt   time.Time              `json:"created_at"`
+	UpdatedAt   time.Time              `json:"updated_at"`
 }
 
 func (t *Task) BeforeCreate(tx *gorm.DB) (err error) {
