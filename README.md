@@ -1,20 +1,22 @@
 # TaskFlow
 
-TaskFlow is a robust, minimal task management system built with Go. This project was developed as part of an engineering take-home assignment.
+TaskFlow is a robust, minimal but real task management system built with **Go** and **PostgreSQL**. It features a secure RESTful API, relational data modeling, and an observability-first architecture. This project was developed as a submission for the TaskFlow engineering assignment.
 
 ## 1. Overview
 
-TaskFlow allows users to manage projects and tasks efficiently. It features a RESTful API with secure JWT authentication, relational data modeling with PostgreSQL, and structured logging.
+TaskFlow allows users to manage projects and tasks efficiently. It represents a production-ready approach to task management with mandatory authentication, structured logging, and automated infrastructure setup.
 
-**Tech Stack:**
-- **Backend:** Go 1.25
+**Core Tech Stack:**
+- **Language:** Go 1.25
 - **Database:** PostgreSQL 16
-- **Framework:** Flux (Custom high-performance Go framework)
-- **Data Access:** GORM (Object Relational Mapper)
-- **Authentication:** JWT (HS256) with bcrypt password hashing (cost 12)
-- **Pagination:** Support for `?page=` and `?limit=` on all list endpoints
-- **Containerization:** Docker & Docker Compose
-- **Migrations:** Goose (integrated into application startup via Go API)
+- **Architecture:** Modular Clean Architecture (Repository-UseCase-Delivery)
+- **Framework:** [Flux](https://github.com/ocuris/flux) (Custom high-performance Go framework)
+- **ORM:** GORM (v2)
+- **Migrations:** Goose (Automated SQL migrations)
+- **Logging:** Standard Library `slog` (No 3rd-party logging dependencies)
+- **Telemetry:** OpenTelemetry with Jaeger (Self-hosted)
+
+---
 
 ## 2. Architecture Decisions
 
@@ -30,9 +32,13 @@ I followed a **Modular Clean Architecture** pattern combined with **Repository-U
 
 ### Key Decisions & Tradeoffs
 - **DTO Layer:** I implemented a dedicated DTO layer for all requests and responses. This ensures that internal database changes (models) don't accidentally break the public API and allows for granular control over JSON serialization.
-- **Goose over GORM Auto-Migrate:** To maintain full control over the database schema, I used Goose for SQL-based migrations instead of GORM's auto-migration feature.
-- **Integrated Setup:** Both migrations and seeders run automatically on application startup, providing a "zero-touch" developer experience.
-- **Structured Logging:** Switched from standard `log` to `slog` for better observability and log parsing.
+- **SQL Migrations over Auto-Migrate:** I used Goose for SQL-based migrations to maintain precise control over the database schema, which is essential for relational integrity and production reliability.
+- **Container-First Development:** The entire stack, including observability tools like Jaeger and Prometheus (via OTEL), is containerized. This ensures a consistent environment for both development and review.
+- **Structured Error Handling:** Errors are handled via a centralized context wrapper that ensures consistent JSON responses for all failure scenarios.
+- **Standard Library Logging (`slog`):** To minimize dependencies and adhere to modern Go best practices, I used the built-in `log/slog` package for structured, JSON-formatted logging. This replaces the need for 3rd-party libraries like Zap or Logrus while providing same-tier performance and observability.
+- **Performance:** Leveraging the Flux framework allows for high-throughput request handling with minimal overhead.
+
+---
 
 ## 3. Running Locally
 
@@ -46,56 +52,76 @@ Ensure you have **Docker** and **Docker Compose** installed.
 
 2.  **Setup Environment:**
     ```bash
-    cp backend/.env.example backend/.env
+    cp .env.example .env
     ```
 
 3.  **Start the services:**
     ```bash
-    make run
+    make up
     ```
-    OR
-    ```bash
-    docker compose up --build
-    ```
-    The API will be available at `http://localhost:8080`.
-    Interactive Documentation: `http://localhost:8080/docs`
+    *This command builds the API image and starts all services (PostgreSQL, Jaeger, OTEL Collector, etc.) in the background.*
+
+4.  **Verify Services:**
+    - **API Endpoint:** [http://localhost:8080](http://localhost:8080)
+    - **Interactive Documentation (Swagger):** [http://localhost:8080/docs](http://localhost:8080/docs)
+    - **OpenAPI JSON Schema:** [http://localhost:8080/openapi.json](http://localhost:8080/openapi.json)
+
+---
 
 ## 4. Running Migrations
 
-Migrations and Seeders run **automatically** on application startup. To manage them manually via the host, ensure `goose` is installed and run:
+Migrations and Seed data run **automatically** on container startup. To manage them manually:
 ```bash
+# Apply up migrations
 make migrate-up
+
+# Rollback migrations
+make migrate-down
+
+# Re-seed the database
+make seed
 ```
+
+---
 
 ## 5. Test Credentials
 
-The database is pre-seeded with a test user:
+You can use the following credentials to log in immediately:
+
 - **Email:** `test@example.com`
 - **Password:** `password123`
-- **Project ID:** `550e8400-e29b-41d4-a716-446655440001` (Pre-seeded Project)
+
+**Sample Project ID:** `550e8400-e29b-41d4-a716-446655440001` (Auto-seeded)
+
+---
 
 ## 6. API Reference
 
 ### Authentication
-- `POST /auth/register`: Register with name, email, password.
-- `POST /auth/login`: Exchange credentials for a JWT.
+- `POST /auth/register`: Register a new user.
+- `POST /auth/login`: Exchange credentials for a JWT token (24h expiry).
 
 ### Projects
-- `GET /projects`: List projects the current user owns, created, or is assigned tasks in. Supports `?page=` and `?limit=`.
+- `GET /projects`: List all accessible projects. Supports pagination `?page=1&limit=10`.
 - `POST /projects`: Create a new project.
-- `GET /projects/:id`: Get project details and all its tasks.
-- `PATCH /projects/:id`: Update name/description (Project Owner only).
-- `DELETE /projects/:id`: Delete project and all its tasks (Project Owner only).
-- `GET /projects/:id/stats`: Get task counts by status and by assignee.
+- `GET /projects/:id`: Get project details and tasks.
+- `PATCH /projects/:id`: Update project details (Owner only).
+- `DELETE /projects/:id`: Delete project and tasks (Owner only).
+- `GET /projects/:id/stats`: Get task counts by status and assignee.
 
 ### Tasks
-- `GET /projects/:id/tasks`: List tasks — supports `?status=`, `?assignee=`, `?page=`, and `?limit=` filters.
-- `POST /projects/:id/tasks`: Create a task within a project.
-- `PATCH /tasks/:id`: Update task attributes (Owner/Creator only).
-- `DELETE /tasks/:id`: Delete task (Project Owner or Task Creator only).
+- `GET /projects/:id/tasks`: List tasks with filters (`?status=todo`, `?assignee=uuid`).
+- `POST /projects/:id/tasks`: Create a new task in a project.
+- `PATCH /tasks/:id`: Update task title, status, priority, or assignee.
+- `DELETE /tasks/:id`: Delete a task (Owner/Creator only).
+
+---
 
 ## 7. What I'd Do With More Time
 
-1.  **Integration Tests:** Add a full test suite using `testcontainers-go` for database-backed integration testing.
-2.  **Real-time Notifications:** Implement WebSockets to broadcast task updates to assigned members.
-4.  **Audit Logs:** Add a global audit logging system to track who changed what in the project workspaces.
+1.  **Full Stack Frontend:** Complete the React/TypeScript frontend implementation with shadcn/ui and Radix components.
+2.  **Advanced Error Logic:** Implement more granular error mapping in the delivery layer to distinguish between Validation (400), Authorization (403), and Resource Exhaustion.
+3.  **Integration Testing:** Add a comprehensive integration test suite using `go-testcontainers` to mock the PostgreSQL database and verify JWT middleware logic.
+4.  **Real-Time Subscriptions:** Integrate WebSockets or Server-Sent Events (SSE) to provide live task status updates across multiple clients.
+5.  **Optimistic UI:** Implement optimistic updates on the frontend (once built) for status changes to ensure a snappy user experience.
+6.  **Production Hardening:** Add rate limiting, TLS support (via a reverse proxy like Caddy/Nginx), and more comprehensive health check probes.
