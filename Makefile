@@ -1,46 +1,40 @@
-.PHONY: build run stop restart clean logs migrate-up migrate-down seed mock up down reset
+.PHONY: up down restart logs reset test sonar-up sonar-scan mock
 
-mock:
-	cd backend && go generate ./...
-
-# Environment settings
-ifneq (,$(wildcard backend/.env))
-    include backend/.env
-    export
-endif
-
-run:
-	cd backend && go run cmd/api/main.go
-
-build:
-	docker compose build --no-cache
-
+# 🚀 Main Commands
 up:
 	docker compose up -d --build
 
 down:
 	docker compose down
 
-reset:
-	docker compose down -v
-	docker compose up -d --build
-
 restart:
 	docker compose down
 	docker compose up -d --build
 
-clean:
+reset:
 	docker compose down -v
+	docker compose up -d --build
 
 logs:
 	docker compose logs -f api
 
-# Database migrations
-migrate-up:
-	cd backend && goose -dir database/migrations postgres "host=127.0.0.1 user=${DB_USER} password=${DB_PASSWORD} dbname=${DB_NAME} sslmode=disable" up
+# 🧪 Testing & Quality
+test:
+	cd backend && go test ./...
 
-migrate-down:
-	cd backend && goose -dir database/migrations postgres "host=127.0.0.1 user=${DB_USER} password=${DB_PASSWORD} dbname=${DB_NAME} sslmode=disable" down
+mock:
+	cd backend && go generate ./...
 
-seed:
-	cat backend/database/seeders/20260410000004_seed_data.sql | docker compose exec -T db psql -U ${DB_USER} -d ${DB_NAME}
+# 📊 SonarQube
+sonar-up:
+	docker compose up -d sonarqube sonarqube_db
+
+sonar-scan:
+	docker run --rm \
+		--network taskflow_default \
+		-v "$(PWD):/usr/src" \
+		sonarsource/sonar-scanner-cli \
+		-Dsonar.projectKey=taskflow-api \
+		-Dsonar.sources=. \
+		-Dsonar.host.url=http://sonarqube:9000 \
+		-Dsonar.login=$(SONAR_TOKEN)
