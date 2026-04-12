@@ -69,7 +69,7 @@ func TestProjectUsecase_GetProject(t *testing.T) {
 		taskList := []models.Task{{ID: uuid.New(), Title: "Task 1", ProjectID: projectID}}
 
 		mockRepo.EXPECT().GetByID(ctx, projectID).Return(project, nil)
-		mockTaskRepo.EXPECT().ListByProject(ctx, projectID, "", uuid.Nil).Return(taskList, nil)
+		mockTaskRepo.EXPECT().ListByProject(ctx, projectID, "", uuid.Nil, 100, 0).Return(taskList, int64(1), nil)
 
 		result, tasks, err := uc.GetProject(ctx, userID, projectID)
 
@@ -113,11 +113,12 @@ func TestProjectUsecase_ListProjects(t *testing.T) {
 			{ID: uuid.New(), Name: "P1", OwnerID: userID},
 			{ID: uuid.New(), Name: "P2", OwnerID: userID},
 		}
-		mockRepo.EXPECT().List(ctx, userID).Return(projectList, nil)
+		mockRepo.EXPECT().List(ctx, userID, 10, 0).Return(projectList, int64(2), nil)
 
-		result, err := uc.ListProjects(ctx, userID)
+		result, total, err := uc.ListProjects(ctx, userID, 1, 10)
 
 		assert.NoError(t, err)
+		assert.Equal(t, int64(2), total)
 		assert.Len(t, result, 2)
 	})
 }

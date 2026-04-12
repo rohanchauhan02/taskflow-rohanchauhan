@@ -47,7 +47,7 @@ func (u *projectUsecase) GetProject(ctx context.Context, userID uuid.UUID, id uu
 		return nil, nil, ErrProjectNotFound
 	}
 
-	tasks, err := u.taskRepo.ListByProject(ctx, id, "", uuid.Nil)
+	tasks, _, err := u.taskRepo.ListByProject(ctx, id, "", uuid.Nil, 100, 0)
 	if err != nil {
 		return nil, nil, err
 	}

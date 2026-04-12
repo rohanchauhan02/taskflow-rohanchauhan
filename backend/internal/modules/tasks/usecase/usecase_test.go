@@ -79,11 +79,12 @@ func TestTaskUsecase_ListTasks(t *testing.T) {
 			{ID: uuid.New(), Title: "T1", ProjectID: projectID, Status: models.TaskStatusTodo},
 			{ID: uuid.New(), Title: "T2", ProjectID: projectID, Status: models.TaskStatusDone},
 		}
-		mockTaskRepo.EXPECT().ListByProject(ctx, projectID, "", uuid.Nil).Return(taskList, nil)
+		mockTaskRepo.EXPECT().ListByProject(ctx, projectID, "", uuid.Nil, 10, 0).Return(taskList, int64(2), nil)
 
-		result, err := uc.ListTasks(ctx, projectID, "", uuid.Nil)
+		result, total, err := uc.ListTasks(ctx, projectID, "", uuid.Nil, 1, 10)
 
 		assert.NoError(t, err)
+		assert.Equal(t, int64(2), total)
 		assert.Len(t, result, 2)
 	})
 }
