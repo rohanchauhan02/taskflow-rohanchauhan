@@ -8,6 +8,7 @@ import (
 	"github.com/rohanchauhan02/taskflow-rohanchauhan/backend/internal/modules/auth"
 	"github.com/rohanchauhan02/taskflow-rohanchauhan/backend/internal/modules/auth/usecase"
 	"github.com/rohanchauhan02/taskflow-rohanchauhan/backend/internal/pkg/ctx"
+	"github.com/rohanchauhan02/taskflow-rohanchauhan/backend/internal/utils"
 )
 
 type Handler struct {
@@ -41,9 +42,9 @@ func (h *Handler) Register(c *ctx.Context) error {
 	user, token, err := h.usecase.Register(c.Request.Context(), req.Name, req.Email, req.Password)
 	if err != nil {
 		if err == usecase.ErrUserAlreadyExists {
-			return c.JSON(http.StatusConflict, map[string]string{"error": "user already exists"})
+			return c.JSON(http.StatusConflict, utils.NewError("user already exists"))
 		}
-		return c.JSON(http.StatusInternalServerError, map[string]string{"error": "internal server error"})
+		return c.JSON(http.StatusInternalServerError, utils.NewError("internal server error"))
 	}
 
 	return c.JSON(http.StatusCreated, dto.AuthResponse{
@@ -64,9 +65,9 @@ func (h *Handler) Login(c *ctx.Context) error {
 	user, token, err := h.usecase.Login(c.Request.Context(), req.Email, req.Password)
 	if err != nil {
 		if err == usecase.ErrInvalidCredentials {
-			return c.JSON(http.StatusUnauthorized, map[string]string{"error": "invalid email or password"})
+			return c.JSON(http.StatusUnauthorized, utils.NewError("invalid email or password"))
 		}
-		return c.JSON(http.StatusInternalServerError, map[string]string{"error": "internal server error"})
+		return c.JSON(http.StatusInternalServerError, utils.NewError("internal server error"))
 	}
 
 	return c.JSON(http.StatusOK, dto.AuthResponse{

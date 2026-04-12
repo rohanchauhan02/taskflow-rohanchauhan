@@ -9,6 +9,7 @@ import (
 	"github.com/rohanchauhan02/taskflow-rohanchauhan/backend/internal/modules/projects"
 	"github.com/rohanchauhan02/taskflow-rohanchauhan/backend/internal/modules/projects/usecase"
 	"github.com/rohanchauhan02/taskflow-rohanchauhan/backend/internal/pkg/ctx"
+	"github.com/rohanchauhan02/taskflow-rohanchauhan/backend/internal/utils"
 )
 
 type ProjectHandler struct {
@@ -76,15 +77,13 @@ func (h *ProjectHandler) List(c *ctx.Context) error {
 		resps[i] = dto.ToProjectResponse(&p, nil)
 	}
 
-	totalPages := int((total + int64(limit) - 1) / int64(limit))
-
 	return c.JSON(http.StatusOK, dto.PaginatedProjects{
 		Projects: resps,
 		Meta: dto.PaginationMeta{
 			Total:      total,
 			Page:       page,
 			Limit:      limit,
-			TotalPages: totalPages,
+			TotalPages: utils.CalculateTotalPages(total, limit),
 		},
 	})
 }
@@ -102,7 +101,7 @@ func (h *ProjectHandler) Create(c *ctx.Context) error {
 
 	project, err := h.usecase.CreateProject(c.Request.Context(), userID, req.Name, req.Description)
 	if err != nil {
-		return c.JSON(http.StatusInternalServerError, map[string]string{"error": "failed to create project"})
+		return c.JSON(http.StatusInternalServerError, utils.NewError("failed to create project"))
 	}
 
 	return c.JSON(http.StatusCreated, dto.ToProjectResponse(project, nil))

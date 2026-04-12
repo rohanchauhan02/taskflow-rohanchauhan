@@ -10,6 +10,7 @@ import (
 	"github.com/rohanchauhan02/taskflow-rohanchauhan/backend/internal/modules/tasks"
 	"github.com/rohanchauhan02/taskflow-rohanchauhan/backend/internal/modules/tasks/usecase"
 	"github.com/rohanchauhan02/taskflow-rohanchauhan/backend/internal/pkg/ctx"
+	"github.com/rohanchauhan02/taskflow-rohanchauhan/backend/internal/utils"
 )
 
 type TaskHandler struct {
@@ -78,15 +79,13 @@ func (h *TaskHandler) List(c *ctx.Context) error {
 		resps[i] = dto.ToTaskResponse(&t)
 	}
 
-	totalPages := int((total + int64(limit) - 1) / int64(limit))
-
 	return c.JSON(http.StatusOK, dto.PaginatedTasks{
 		Tasks: resps,
 		Meta: dto.PaginationMeta{
 			Total:      total,
 			Page:       page,
 			Limit:      limit,
-			TotalPages: totalPages,
+			TotalPages: utils.CalculateTotalPages(total, limit),
 		},
 	})
 }
