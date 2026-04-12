@@ -2,6 +2,7 @@ package ctx
 
 import (
 	"errors"
+	"strconv"
 
 	"github.com/google/uuid"
 	"github.com/ocuris/flux"
@@ -39,11 +40,23 @@ func (c *Context) UserID() (uuid.UUID, error) {
 }
 
 // Wrap converts a custom Context handler into a standard flux.HandlerFunc.
-// This is the "Bridge" pattern mentioned in the recommendations.
 func Wrap(h HandlerFunc) flux.HandlerFunc {
 	return func(c *flux.Context) error {
 		return h(&Context{Context: c})
 	}
+}
+
+// QueryInt returns the integer value of a query parameter or a default value.
+func (c *Context) QueryInt(name string, defaultValue int) int {
+	valStr := c.Query(name)
+	if valStr == "" {
+		return defaultValue
+	}
+	val, err := strconv.Atoi(valStr)
+	if err != nil {
+		return defaultValue
+	}
+	return val
 }
 
 // Response is a helper to standardize API responses.
